@@ -1,0 +1,177 @@
+<%- include('./partials/header') %>
+
+<!-- ── DASHBOARD STATS CARDS ─────────────────────────────── -->
+<div class="row g-4 mb-4">
+
+  <!-- Total Products -->
+  <div class="col-sm-6 col-xl-4">
+    <div class="stat-card stat-card--primary">
+      <div class="stat-card__icon">
+        <i class="bi bi-box-seam-fill"></i>
+      </div>
+      <div class="stat-card__body">
+        <p class="stat-card__label">Total Products</p>
+        <h2 class="stat-card__value" id="totalCount"><%= totalProducts %></h2>
+      </div>
+      <div class="stat-card__footer">
+        <a href="/products" class="stat-card__link">View All <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Low Stock -->
+  <div class="col-sm-6 col-xl-4">
+    <div class="stat-card stat-card--warning">
+      <div class="stat-card__icon">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <div class="stat-card__body">
+        <p class="stat-card__label">Low Stock</p>
+        <h2 class="stat-card__value" id="lowStockCount"><%= lowStockProducts %></h2>
+      </div>
+      <div class="stat-card__footer">
+        <a href="/products?status=Low+Stock" class="stat-card__link">View Items <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Out of Stock -->
+  <div class="col-sm-6 col-xl-4">
+    <div class="stat-card stat-card--danger">
+      <div class="stat-card__icon">
+        <i class="bi bi-x-circle-fill"></i>
+      </div>
+      <div class="stat-card__body">
+        <p class="stat-card__label">Out of Stock</p>
+        <h2 class="stat-card__value" id="outOfStockCount"><%= outOfStockProducts %></h2>
+      </div>
+      <div class="stat-card__footer">
+        <a href="/products?status=Out+of+Stock" class="stat-card__link">View Items <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── RECENT PRODUCTS TABLE ─────────────────────────────── -->
+<div class="card glass-card">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-clock-history text-primary"></i>
+      <h5 class="mb-0 fw-semibold">Recently Added Products</h5>
+    </div>
+    <a href="/products" class="btn btn-sm btn-outline-primary">
+      View All <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+
+  <div class="card-body p-0">
+    <% if (recentProducts.length === 0) { %>
+      <div class="empty-state">
+        <i class="bi bi-inbox empty-state__icon"></i>
+        <h5 class="empty-state__title">No products yet</h5>
+        <p class="empty-state__subtitle">Start by adding your first product to the inventory.</p>
+        <a href="/products/new" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-2"></i>Add Product
+        </a>
+      </div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-hover inventory-table mb-0">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Quantity</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Added</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentProducts.forEach(product => { %>
+              <tr class="product-row" data-id="<%= product.id %>">
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="product-avatar">
+                      <%= product.name.charAt(0).toUpperCase() %>
+                    </div>
+                    <div>
+                      <p class="fw-semibold mb-0 product-name"><%= product.name %></p>
+                      <small class="text-muted"><%= product.supplier || '—' %></small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge badge-category"><%= product.category %></span>
+                </td>
+                <td class="fw-semibold">
+                  <span class="<%= product.quantity <= 0 ? 'text-danger' : product.quantity <= 10 ? 'text-warning' : '' %>">
+                    <%= product.quantity %>
+                  </span>
+                </td>
+                <td class="fw-semibold text-primary"><%= product.priceFormatted %></td>
+                <td>
+                  <span class="badge bg-<%= product.statusClass %>-subtle text-<%= product.statusClass %> status-badge">
+                    <span class="status-dot-sm bg-<%= product.statusClass %>"></span>
+                    <%= product.status %>
+                  </span>
+                </td>
+                <td class="text-muted"><%= product.createdAtFormatted %></td>
+                <td>
+                  <div class="d-flex justify-content-center gap-2">
+                    <a href="/products/<%= product.id %>" class="btn btn-sm btn-icon" title="View Details">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="/products/<%= product.id %>/edit" class="btn btn-sm btn-icon btn-icon--edit" title="Edit">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<!-- ── QUICK ACTIONS ─────────────────────────────────────── -->
+<div class="row g-4 mt-2">
+  <div class="col-md-6">
+    <div class="card glass-card quick-action-card">
+      <div class="card-body d-flex align-items-center gap-4">
+        <div class="quick-action-icon quick-action-icon--blue">
+          <i class="bi bi-plus-circle-fill"></i>
+        </div>
+        <div>
+          <h6 class="fw-bold mb-1">Add New Product</h6>
+          <p class="text-muted mb-2 small">Register a new item in your inventory.</p>
+          <a href="/products/new" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>Add Product
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card glass-card quick-action-card">
+      <div class="card-body d-flex align-items-center gap-4">
+        <div class="quick-action-icon quick-action-icon--purple">
+          <i class="bi bi-search"></i>
+        </div>
+        <div>
+          <h6 class="fw-bold mb-1">Search Inventory</h6>
+          <p class="text-muted mb-2 small">Find products by name or supplier.</p>
+          <a href="/products" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-box-seam me-1"></i>Browse Inventory
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('./partials/footer') %>

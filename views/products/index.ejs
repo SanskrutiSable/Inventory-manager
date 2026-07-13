@@ -1,0 +1,243 @@
+<%- include('../partials/header') %>
+
+<!-- ── TOOLBAR ────────────────────────────────────────────── -->
+<div class="card glass-card mb-4">
+  <div class="card-body py-3">
+    <form action="/products" method="GET" class="row g-3 align-items-end" id="filterForm">
+      <!-- Search Input -->
+      <div class="col-12 col-md-4">
+        <label for="search" class="form-label small fw-semibold text-muted">Search</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input
+            type="text"
+            id="search"
+            name="search"
+            class="form-control"
+            placeholder="Name or supplier…"
+            value="<%= activeFilter.search || '' %>"
+            autocomplete="off"
+          />
+          <% if (activeFilter.search) { %>
+            <a href="/products" class="btn btn-outline-secondary" title="Clear search">
+              <i class="bi bi-x-lg"></i>
+            </a>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="col-6 col-md-3">
+        <label for="category" class="form-label small fw-semibold text-muted">Category</label>
+        <select id="category" name="category" class="form-select">
+          <option value="">All Categories</option>
+          <% categories.forEach(cat => { %>
+            <option value="<%= cat %>" <%= activeFilter.category === cat ? 'selected' : '' %>>
+              <%= cat %>
+            </option>
+          <% }); %>
+        </select>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="col-6 col-md-3">
+        <label for="status" class="form-label small fw-semibold text-muted">Status</label>
+        <select id="status" name="status" class="form-select">
+          <option value="">All Statuses</option>
+          <% statuses.forEach(s => { %>
+            <option value="<%= s %>" <%= activeFilter.status === s ? 'selected' : '' %>>
+              <%= s %>
+            </option>
+          <% }); %>
+        </select>
+      </div>
+
+      <!-- Submit / Reset -->
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">
+          <i class="bi bi-funnel me-1"></i>Filter
+        </button>
+        <a href="/products" class="btn btn-outline-secondary" title="Reset filters">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── RESULTS SUMMARY + ADD BUTTON ─────────────────────── -->
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+  <div class="d-flex align-items-center gap-2">
+    <p class="mb-0 text-muted">
+      Showing <strong class="text-light"><%= products.length %></strong> product<%= products.length !== 1 ? 's' : '' %>
+      <% if (activeFilter.search) { %> for "<strong class="text-light"><%= activeFilter.search %></strong>"<% } %>
+      <% if (activeFilter.category) { %> in <strong class="text-light"><%= activeFilter.category %></strong><% } %>
+      <% if (activeFilter.status) { %> · <strong class="text-light"><%= activeFilter.status %></strong><% } %>
+    </p>
+  </div>
+  <a href="/products/new" class="btn btn-primary btn-sm d-flex align-items-center gap-2">
+    <i class="bi bi-plus-lg"></i>
+    <span>Add Product</span>
+  </a>
+</div>
+
+<!-- ── PRODUCTS TABLE ─────────────────────────────────────── -->
+<div class="card glass-card">
+  <div class="card-body p-0">
+    <% if (products.length === 0) { %>
+      <div class="empty-state">
+        <i class="bi bi-inbox empty-state__icon"></i>
+        <h5 class="empty-state__title">
+          <% if (activeFilter.search || activeFilter.category || activeFilter.status) { %>
+            No products match your filters
+          <% } else { %>
+            No products yet
+          <% } %>
+        </h5>
+        <p class="empty-state__subtitle">
+          <% if (activeFilter.search || activeFilter.category || activeFilter.status) { %>
+            Try adjusting your search or filter criteria.
+          <% } else { %>
+            Add your first product to get started.
+          <% } %>
+        </p>
+        <% if (!activeFilter.search && !activeFilter.category && !activeFilter.status) { %>
+          <a href="/products/new" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>Add Product
+          </a>
+        <% } else { %>
+          <a href="/products" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>Clear Filters
+          </a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-hover inventory-table mb-0" id="inventoryTable">
+          <thead>
+            <tr>
+              <th style="width:35%">Product</th>
+              <th>Category</th>
+              <th>Quantity</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Supplier</th>
+              <th>Updated</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% products.forEach(product => { %>
+              <tr class="product-row">
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="product-avatar">
+                      <%= product.name.charAt(0).toUpperCase() %>
+                    </div>
+                    <div>
+                      <p class="fw-semibold mb-0 product-name"><%= product.name %></p>
+                      <small class="text-muted product-id">ID: <%= product.id.substring(0, 8) %>…</small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge badge-category"><%= product.category %></span>
+                </td>
+                <td class="fw-semibold">
+                  <span class="<%= product.quantity <= 0 ? 'text-danger' : product.quantity <= 10 ? 'text-warning' : 'text-light' %>">
+                    <%= product.quantity %>
+                  </span>
+                </td>
+                <td class="fw-semibold text-primary"><%= product.priceFormatted %></td>
+                <td>
+                  <span class="badge bg-<%= product.statusClass %>-subtle text-<%= product.statusClass %> status-badge">
+                    <span class="status-dot-sm bg-<%= product.statusClass %>"></span>
+                    <%= product.status %>
+                  </span>
+                </td>
+                <td class="text-muted"><%= product.supplier || '—' %></td>
+                <td class="text-muted"><%= product.updatedAtFormatted %></td>
+                <td>
+                  <div class="d-flex justify-content-center gap-1">
+                    <!-- View -->
+                    <a href="/products/<%= product.id %>"
+                       class="btn btn-sm btn-icon"
+                       title="View Details"
+                       data-bs-toggle="tooltip">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <!-- Edit -->
+                    <a href="/products/<%= product.id %>/edit"
+                       class="btn btn-sm btn-icon btn-icon--edit"
+                       title="Edit"
+                       data-bs-toggle="tooltip">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                    <!-- Delete -->
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-icon btn-icon--delete"
+                      title="Delete"
+                      data-bs-toggle="tooltip"
+                      onclick="confirmDelete('<%= product.id %>', '<%= product.name.replace(/'/g, "\\'") %>')"
+                    >
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<!-- ── DELETE CONFIRMATION MODAL ──────────────────────────── -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-modal">
+      <div class="modal-header border-0">
+        <div class="d-flex align-items-center gap-3">
+          <div class="modal-icon modal-icon--danger">
+            <i class="bi bi-trash3-fill"></i>
+          </div>
+          <div>
+            <h5 class="modal-title mb-0" id="deleteModalLabel">Delete Product</h5>
+            <small class="text-muted">This action cannot be undone</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">Are you sure you want to delete <strong id="deleteProductName" class="text-danger"></strong>? This will permanently remove it from your inventory.</p>
+      </div>
+      <div class="modal-footer border-0 gap-2">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-lg me-1"></i>Cancel
+        </button>
+        <form id="deleteForm" action="" method="POST">
+          <button type="submit" class="btn btn-danger" id="confirmDeleteBtn">
+            <i class="bi bi-trash3 me-1"></i>Delete Product
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /**
+   * Opens the delete confirmation modal and populates it with
+   * the target product's name and the correct form action URL.
+   */
+  function confirmDelete(productId, productName) {
+    document.getElementById('deleteProductName').textContent = productName;
+    document.getElementById('deleteForm').action = '/products/' + productId + '/delete';
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+  }
+</script>
+
+<%- include('../partials/footer') %>

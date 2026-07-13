@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Inventory Manager — Manage your products with ease using a modern dashboard." />
+  <title><%= title %> | <%= appName %></title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+
+  <!-- Bootstrap Icons -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- ── SIDEBAR ─────────────────────────────────────────────── -->
+  <nav id="sidebar" class="sidebar d-flex flex-column">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i class="bi bi-boxes"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Inventory</span>
+        <span class="brand-sub">Manager</span>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <ul class="sidebar-nav list-unstyled flex-grow-1">
+      <li class="nav-section-label">Main Menu</li>
+
+      <li class="nav-item">
+        <a href="/" class="nav-link-item <%= locals.title === 'Dashboard' ? 'active' : '' %>">
+          <i class="bi bi-speedometer2"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a href="/products" class="nav-link-item <%= locals.title === 'Inventory' ? 'active' : '' %>">
+          <i class="bi bi-box-seam"></i>
+          <span>Inventory</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a href="/products/new" class="nav-link-item <%= locals.title === 'Add Product' ? 'active' : '' %>">
+          <i class="bi bi-plus-circle"></i>
+          <span>Add Product</span>
+        </a>
+      </li>
+
+      <li class="nav-section-label mt-3">Quick Filters</li>
+
+      <li class="nav-item">
+        <a href="/products?status=Low+Stock" class="nav-link-item">
+          <i class="bi bi-exclamation-triangle text-warning"></i>
+          <span>Low Stock</span>
+        </a>
+      </li>
+
+      <li class="nav-item">
+        <a href="/products?status=Out+of+Stock" class="nav-link-item">
+          <i class="bi bi-x-circle text-danger"></i>
+          <span>Out of Stock</span>
+        </a>
+      </li>
+
+      <li class="nav-section-label mt-3">API</li>
+
+      <li class="nav-item">
+        <a href="/health" class="nav-link-item" target="_blank" rel="noopener">
+          <i class="bi bi-activity"></i>
+          <span>Health Check</span>
+        </a>
+      </li>
+    </ul>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="d-flex align-items-center gap-2">
+        <div class="status-dot bg-success"></div>
+        <small class="text-muted">DynamoDB Connected</small>
+      </div>
+      <small class="text-muted mt-1 d-block">v1.0.0</small>
+    </div>
+  </nav>
+
+  <!-- ── MAIN CONTENT WRAPPER ──────────────────────────────── -->
+  <div class="main-content" id="mainContent">
+
+    <!-- Top Navbar -->
+    <nav class="top-navbar">
+      <!-- Sidebar Toggle (mobile) -->
+      <button
+        class="btn btn-sm sidebar-toggle"
+        id="sidebarToggle"
+        aria-label="Toggle sidebar"
+        aria-expanded="false"
+        aria-controls="sidebar"
+      >
+        <i class="bi bi-list fs-5"></i>
+      </button>
+
+      <!-- Page Title / Breadcrumb -->
+      <div class="navbar-title">
+        <h6 class="mb-0 fw-semibold"><%= title %></h6>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="navbar-actions ms-auto d-flex align-items-center gap-3">
+        <!-- Quick Add -->
+        <a href="/products/new" class="btn btn-primary btn-sm d-none d-md-flex align-items-center gap-2">
+          <i class="bi bi-plus-lg"></i>
+          <span>Add Product</span>
+        </a>
+
+        <!-- API Docs link -->
+        <a href="/api/products" class="btn btn-outline-secondary btn-sm d-none d-md-inline-flex" target="_blank" rel="noopener">
+          <i class="bi bi-code-slash me-1"></i>API
+        </a>
+      </div>
+    </nav>
+
+    <!-- Page Body -->
+    <div class="page-body">
+      <!-- Flash Messages -->
+      <% if (locals.successMessage) { %>
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert" id="flashSuccess">
+          <i class="bi bi-check-circle-fill"></i>
+          <span><%= successMessage %></span>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% } %>
+
+      <% if (locals.errorMessage) { %>
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert" id="flashError">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          <span><%= errorMessage %></span>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      <% } %>

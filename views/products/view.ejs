@@ -1,0 +1,222 @@
+<%- include('../partials/header') %>
+
+<!-- ── PAGE HEADER ─────────────────────────────────────────── -->
+<div class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+  <div class="d-flex align-items-center gap-3">
+    <a href="/products" class="btn btn-icon btn-icon--back">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+      <h4 class="mb-0 fw-bold">Product Details</h4>
+      <p class="text-muted mb-0 small">Full information for this product.</p>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/products/<%= product.id %>/edit" class="btn btn-warning text-dark fw-semibold">
+      <i class="bi bi-pencil me-2"></i>Edit
+    </a>
+    <button
+      type="button"
+      class="btn btn-outline-danger"
+      onclick="confirmDelete('<%= product.id %>', '<%= product.name.replace(/'/g, "\\'") %>')"
+    >
+      <i class="bi bi-trash3 me-1"></i>Delete
+    </button>
+  </div>
+</div>
+
+<!-- ── PRODUCT DETAIL CARD ───────────────────────────────── -->
+<div class="row g-4">
+  <!-- Main Info -->
+  <div class="col-lg-8">
+    <div class="card glass-card h-100">
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-3">
+          <div class="product-avatar product-avatar--lg">
+            <%= product.name.charAt(0).toUpperCase() %>
+          </div>
+          <div>
+            <h3 class="mb-1 fw-bold"><%= product.name %></h3>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="badge badge-category"><%= product.category %></span>
+              <span class="badge bg-<%= product.statusClass %>-subtle text-<%= product.statusClass %> status-badge">
+                <span class="status-dot-sm bg-<%= product.statusClass %>"></span>
+                <%= product.status %>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Description -->
+        <div class="mb-4">
+          <h6 class="text-muted fw-semibold mb-2 text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.08em;">
+            <i class="bi bi-file-text me-1"></i> Description
+          </h6>
+          <p class="mb-0 <% if (!product.description) { %>text-muted fst-italic<% } %>">
+            <%= product.description || 'No description provided.' %>
+          </p>
+        </div>
+
+        <hr class="border-secondary" />
+
+        <!-- Key Metrics -->
+        <div class="row g-4">
+          <div class="col-6 col-md-3">
+            <div class="detail-metric">
+              <span class="detail-metric__label">Quantity</span>
+              <span class="detail-metric__value <%= product.quantity <= 0 ? 'text-danger' : product.quantity <= 10 ? 'text-warning' : 'text-light' %>">
+                <%= product.quantity %>
+              </span>
+              <span class="detail-metric__sub">units</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-metric">
+              <span class="detail-metric__label">Price</span>
+              <span class="detail-metric__value text-primary"><%= product.priceFormatted %></span>
+              <span class="detail-metric__sub">per unit</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-metric">
+              <span class="detail-metric__label">Total Value</span>
+              <span class="detail-metric__value text-success">
+                $<%= (product.quantity * product.price).toFixed(2) %>
+              </span>
+              <span class="detail-metric__sub">qty × price</span>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-metric">
+              <span class="detail-metric__label">Supplier</span>
+              <span class="detail-metric__value fs-6 fw-semibold">
+                <%= product.supplier || '—' %>
+              </span>
+              <span class="detail-metric__sub">&nbsp;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Meta -->
+  <div class="col-lg-4">
+    <!-- Metadata Card -->
+    <div class="card glass-card mb-4">
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-info-circle text-primary"></i>
+          <h6 class="mb-0 fw-semibold">Product Metadata</h6>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="list-unstyled meta-list mb-0">
+          <li class="meta-list__item">
+            <span class="meta-list__label"><i class="bi bi-fingerprint"></i> ID</span>
+            <span class="meta-list__value text-muted" style="word-break: break-all; font-size: 0.78rem;">
+              <%= product.id %>
+            </span>
+          </li>
+          <li class="meta-list__item">
+            <span class="meta-list__label"><i class="bi bi-calendar-plus"></i> Created</span>
+            <span class="meta-list__value text-muted"><%= product.createdAtFormatted %></span>
+          </li>
+          <li class="meta-list__item">
+            <span class="meta-list__label"><i class="bi bi-calendar-check"></i> Updated</span>
+            <span class="meta-list__value text-muted"><%= product.updatedAtFormatted %></span>
+          </li>
+          <li class="meta-list__item">
+            <span class="meta-list__label"><i class="bi bi-tag"></i> Category</span>
+            <span class="meta-list__value"><%= product.category %></span>
+          </li>
+          <li class="meta-list__item border-0 pb-0">
+            <span class="meta-list__label"><i class="bi bi-circle-fill text-<%= product.statusClass %>"></i> Status</span>
+            <span class="badge bg-<%= product.statusClass %>-subtle text-<%= product.statusClass %>">
+              <%= product.status %>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="card glass-card">
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-lightning text-warning"></i>
+          <h6 class="mb-0 fw-semibold">Quick Actions</h6>
+        </div>
+      </div>
+      <div class="card-body d-flex flex-column gap-2">
+        <a href="/products/<%= product.id %>/edit" class="btn btn-warning text-dark fw-semibold w-100">
+          <i class="bi bi-pencil me-2"></i>Edit Product
+        </a>
+        <a href="/products" class="btn btn-outline-secondary w-100">
+          <i class="bi bi-arrow-left me-2"></i>Back to Inventory
+        </a>
+        <hr class="border-secondary my-1" />
+        <button
+          type="button"
+          class="btn btn-outline-danger w-100"
+          onclick="confirmDelete('<%= product.id %>', '<%= product.name.replace(/'/g, "\\'") %>')"
+        >
+          <i class="bi bi-trash3 me-2"></i>Delete Product
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── DELETE CONFIRMATION MODAL ──────────────────────────── -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-modal">
+      <div class="modal-header border-0">
+        <div class="d-flex align-items-center gap-3">
+          <div class="modal-icon modal-icon--danger">
+            <i class="bi bi-trash3-fill"></i>
+          </div>
+          <div>
+            <h5 class="modal-title mb-0" id="deleteModalLabel">Delete Product</h5>
+            <small class="text-muted">This action cannot be undone</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">
+          Are you sure you want to permanently delete
+          <strong id="deleteProductName" class="text-danger"></strong>?
+        </p>
+      </div>
+      <div class="modal-footer border-0 gap-2">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-lg me-1"></i>Cancel
+        </button>
+        <form id="deleteForm" action="" method="POST">
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash3 me-1"></i>Delete
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (locals.successMessage) { %>
+  <!-- Success message is already handled in header partial -->
+<% } %>
+
+<script>
+  function confirmDelete(productId, productName) {
+    document.getElementById('deleteProductName').textContent = productName;
+    document.getElementById('deleteForm').action = '/products/' + productId + '/delete';
+    const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+  }
+</script>
+
+<%- include('../partials/footer') %>
